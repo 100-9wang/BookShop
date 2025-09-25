@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+	PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+	"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="mapper.address">
+<!-- 회원당 배송지 추가 테이블 -->
+	<resultMap id="addressResult" type="addressVO">
+		<id property="address_id" column="address_id"/>
+		<result property="member_id" column="member_id"/>
+		<result property="address_name" column="address_name"/>
+		<result property="zipcode" column="zipcode"/>
+		<result property="roadAddress" column="roadAddress"/>
+		<result property="jibunAddress" column="jibunAddress"/>
+		<result property="namujiAddress" column="namujiAddress"/>
+	</resultMap>
+	
+	<insert id="insertNewAddress" parameterType="java.util.Map">
+  	<![CDATA[
+  		insert into t_shopping_member_addresses (
+    		address_id, 
+    		member_id,
+    		address_name,
+    		zipcode,
+    		roadAddress,
+    		jibunAddress,
+    		namujiAddress
+  		) values ((select nvl(max(address_id), 0) + 1 
+     	from t_shopping_member_addresses 
+     	where member_id = #{member_id}), 
+    		#{member_id},                     
+    		#{address_name},       
+    		#{zipcode},             
+    		#{roadAddress},     
+    		#{jibunAddress},     
+    		#{namujiAddress} 
+  		)
+  	]]>
+	</insert>
+
+<select id = "selectAddressByMemberId" resultMap="addressResult">
+	<![CDATA[
+		select 
+			address_id, 
+    		address_name,
+    		zipcode,
+    		roadAddress,
+    		jibunAddress,
+    		namujiAddress 
+    		from t_shopping_member_addresses
+			where member_id = #{member_id}
+	]]>
+	
+</select>
+
+<update id = "updateAddressByAddressId" parameterType="addressVO">
+	<![CDATA[
+		update t_shopping_member_addresses set 
+			address_name = #{address_name},
+			zipcode = #{zipcode},
+			roadAddress = #{roadAddress},
+			jibunAddress = #{jibunAddress},
+			namujiAddress = #{namujiAddress}
+			where member_id = #{member_id} and address_id = #{address_id}
+	]]>
+</update>
+</mapper>
